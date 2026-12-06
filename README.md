@@ -1,6 +1,6 @@
 # Dine Tilbud
 
-Version 1.0 · 6. december 2026
+Version 1.1 · 6. december 2026
 
 Tilbud fra de danske supermarkeder, du selv vælger – med søgeord og "gode tilbud".
 Bygget til telefonen. Ingen login, ingen brugerdata.
@@ -40,6 +40,7 @@ Reglen står ét sted: `src/lib/godt-tilbud.ts`.
 1. Miljøvariabler: se `.env.example`.
 2. Database: `supabase/migrations/20261206220000_grundlag.sql`.
 3. Åbn `/opsaetning`, skriv opsætningsnøglen, og tryk **Forbind Goma**.
+   Nøglen er gemt som "sensitive" i Vercel og kan ikke læses dér – kun skiftes.
 
 ## Udestående
 

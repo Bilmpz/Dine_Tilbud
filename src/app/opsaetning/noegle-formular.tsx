@@ -13,7 +13,9 @@ export function NoegleFormular() {
       <label htmlFor="noegle" className="block font-semibold">
         Opsætningsnøgle
       </label>
-      <p className="mt-1 text-daempet">Nøglen ligger i Vercel under miljøvariablen OPSAETNINGSNOEGLE.</p>
+      <p className="mt-1 text-daempet">
+        Nøglen fik du, da appen blev sat op. Den kan skiftes i Vercel (OPSAETNINGSNOEGLE).
+      </p>
       <input
         id="noegle"
         name="noegle"
