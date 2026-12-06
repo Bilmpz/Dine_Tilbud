@@ -1,4 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["arn1"]
+  "regions": ["arn1"],
+  "functions": {
+    "src/app/api/synk/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "natlig-synk": {
+      "schedule": "17 5 * * *",
+      "timezone": "Europe/Copenhagen",
+      "function": "api/synk"
+    }
+  }
 }
