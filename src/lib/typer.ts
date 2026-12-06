@@ -35,6 +35,8 @@ export type TilbudsSvar = {
 
 export type StatusSvar = {
   butikker: Record<string, number>;
+  /** Antal gode tilbud pr. butik. */
+  godeButikker: Record<string, number>;
   iAlt: number;
   gode: number;
   opdateret: string | null;
@@ -62,6 +64,11 @@ export const tilbudsForespoergsel = z.object({
   butikker: liste(BUTIK_SLUGS.length).transform((v) => v.filter((s) => BUTIK_SLUGS.includes(s))),
   q: liste(12).transform((v) => v.map((s) => s.slice(0, 60)).filter((s) => s.length >= 2)),
   gode: z
+    .enum(["0", "1"])
+    .optional()
+    .transform((v) => v === "1"),
+  /** 1 = kun det bedste tilbud i hver butik (til buen på forsiden). */
+  bedst: z
     .enum(["0", "1"])
     .optional()
     .transform((v) => v === "1"),

@@ -44,8 +44,10 @@ const knap =
 const sort = `${knap} bg-blaek text-white hover:bg-blaek/85`;
 const lys = `${knap} bg-flade text-blaek hover:bg-linje`;
 
-async function Indhold({ soeg }: { soeg: Promise<{ fejl?: string; forbundet?: string }> }) {
-  const [{ fejl, forbundet }, kager] = await Promise.all([soeg, cookies()]);
+type Soeg = { fejl?: string; forbundet?: string; synk?: string };
+
+async function Indhold({ soeg }: { soeg: Promise<Soeg> }) {
+  const [{ fejl, forbundet, synk }, kager] = await Promise.all([soeg, cookies()]);
 
   if (!env.opsaetningsNoegle() || !env.harDatabase()) {
     return <p className="text-daempet">Opsætningen er ikke slået til på serveren.</p>;
@@ -66,6 +68,11 @@ async function Indhold({ soeg }: { soeg: Promise<{ fejl?: string; forbundet?: st
     <div className="space-y-6">
       {forbundet && (
         <p className="rounded-2xl bg-creme px-4 py-3 font-semibold">Goma er forbundet.</p>
+      )}
+      {synk && (
+        <p className="rounded-2xl bg-creme px-4 py-3 font-semibold">
+          Tilbuddene hentes nu. Det tager et par minutter – genindlæs siden for at se resultatet.
+        </p>
       )}
       {fejl && FEJL[fejl] && (
         <p role="alert" className="rounded-2xl bg-orange/10 px-4 py-3 font-semibold text-orange">
@@ -140,11 +147,7 @@ async function Indhold({ soeg }: { soeg: Promise<{ fejl?: string; forbundet?: st
   );
 }
 
-export default function Opsaetning({
-  searchParams,
-}: {
-  searchParams: Promise<{ fejl?: string; forbundet?: string }>;
-}) {
+export default function Opsaetning({ searchParams }: { searchParams: Promise<Soeg> }) {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-16 pt-6">
       <Link href="/" className="text-daempet underline-offset-4 hover:underline">

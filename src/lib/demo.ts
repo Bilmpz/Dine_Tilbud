@@ -65,6 +65,14 @@ export function demoTilbud(): Tilbud[] {
   }));
 }
 
+/** Det tilbud med størst rabat i hver butik. */
+export function demoBedstPrButik(butikker: string[]): Tilbud[] {
+  const set = new Set<string>();
+  return filtrerDemo({ butikker, soegeord: [], kunGode: false, sortering: "besparelse" }).filter(
+    (t) => t.besparelsePct != null && !set.has(t.butik) && set.add(t.butik),
+  );
+}
+
 /** Samme filtrering som databasen laver – bare i hukommelsen. */
 export function filtrerDemo(p: {
   butikker: string[];

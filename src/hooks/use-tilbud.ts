@@ -10,11 +10,14 @@ export type Filtre = {
   sortering: Sortering;
   /** Slå søgeordene op hos Goma (kun for gemte søgeord). */
   live?: boolean;
+  /** Kun det bedste tilbud i hver butik. */
+  bedst?: boolean;
 };
 
 function adresse(f: Filtre, side: number): string {
   const p = new URLSearchParams();
   if (f.butikker) p.set("butikker", [...f.butikker].sort().join(","));
+  if (f.bedst) p.set("bedst", "1");
   if (f.soegeord.length) p.set("q", f.soegeord.join(","));
   if (f.live && f.soegeord.length) p.set("live", "1");
   if (f.kunGode) p.set("gode", "1");

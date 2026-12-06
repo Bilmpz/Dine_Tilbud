@@ -45,6 +45,7 @@ export type RaaTilbud = {
 
 export type Oversigt = {
   butikker: Record<string, number>;
+  godeButikker: Record<string, number>;
   iAlt: number;
   gode: number;
   opdateret: string | null;
@@ -71,6 +72,12 @@ export const database = {
       p_graense: p.graense,
       p_offset: p.offset,
       p_spand: p.spand,
+    }),
+
+  bedstPrButik: (butikker: string[], spand: string | null) =>
+    kald<{ tilbud: Tilbud[] } | { fejl: string }>("srv_bedst_pr_butik", {
+      p_butikker: butikker.length ? butikker : null,
+      p_spand: spand,
     }),
 
   oversigt: () => kald<Oversigt>("srv_oversigt"),

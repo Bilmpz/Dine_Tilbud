@@ -1,6 +1,6 @@
 # Dine Tilbud
 
-Version 1.2 · 6. december 2026
+Version 1.3 · 6. december 2026
 
 Tilbud fra de danske supermarkeder, du selv vælger – med søgeord og "gode tilbud".
 Bygget til telefonen. Ingen login, ingen brugerdata.
@@ -25,6 +25,8 @@ Goma giver højst 20 tilbud pr. kald og kan ikke bladre. Derfor:
 
 - **Hver nat kl. ca. 05.17** (Vercel Schedules, `vercel.json`) hentes de 20 bedste tilbud
   for hver kæde i hver afdeling: 16 kæder × 13 afdelinger = 208 kald.
+- Goma afviser kald, hvis de kommer for hurtigt (målt: ca. 200 kald på 9 sekunder). Synk
+  kører derfor ét kald ad gangen med 650 ms imellem og tager godt to minutter.
 - **Gemte søgeord** slås op direkte hos Goma, første gang de bruges, og derefter højst
   hver tredje time. Loft: 80 nye ord i timen for hele appen.
 - Tilbud, der ikke er set hos Goma i 36 timer, fjernes.
@@ -43,8 +45,11 @@ Goma giver højst 20 tilbud pr. kald og kan ikke bladre. Derfor:
 
 ## "Gode tilbud"
 
-Et tilbud er godt, når prisen er mindst 30 % under normalprisen.
-Reglen står ét sted: `src/lib/godt-tilbud.ts`.
+Et tilbud er godt, når prisen er mindst 50 % under den normalpris, butikken selv oplyser
+(altså halv pris eller bedre). Reglen står ét sted: `src/lib/godt-tilbud.ts`.
+
+Kæder, der ikke oplyser normalpris (fx mange tilbud i Lidl og Coop-butikkerne), får derfor
+få eller ingen gode tilbud – rabatten kan ikke beregnes.
 
 ## Opsætning
 
@@ -57,6 +62,7 @@ Reglen står ét sted: `src/lib/godt-tilbud.ts`.
 
 - [x] Goma-adapteren (`search_offers`) – v1.2
 - [x] Natlig opdatering (Vercel Schedules) – v1.2
+- [x] Roligt tempo mod Goma, "bedst i hver butik", halv pris-reglen – v1.3
 - [ ] Kommende tilbud (næste uges aviser) – Goma leverer dem, appen viser dem ikke endnu.
 - [ ] Filter på afdeling – afdelingen gemmes allerede pr. tilbud.
 

@@ -67,15 +67,12 @@ export function Forside() {
   const liste = useTilbud(filtre, !ingenValgt);
 
   const viserBue = !ind.kunGode && soegeord.length === 0 && !ingenValgt;
-  const gode = useTilbud({ butikker: ind.butikker, soegeord: [], kunGode: true, sortering: "besparelse" }, viserBue);
+  const bedst = useTilbud(
+    { butikker: ind.butikker, soegeord: [], kunGode: false, sortering: "besparelse", bedst: true },
+    viserBue,
+  );
 
   const demo = liste.demo || Boolean(status?.demo);
-
-  // Til buen: de gode tilbud er sorteret efter rabat, så det første pr. butik er butikkens bedste.
-  const bedstPrButik = useMemo(() => {
-    const set = new Set<string>();
-    return gode.tilbud.filter((t) => !set.has(t.butik) && set.add(t.butik));
-  }, [gode.tilbud]);
 
   function skiftButik(slug: string) {
     const ny = new Set(valgte);
@@ -108,12 +105,12 @@ export function Forside() {
 
   const opdateret = !demo && status ? formatOpdateret(status.opdateret) : null;
 
-  const antalAlle = !ind.kunGode
-    ? liste.iAlt
-    : status && soegeord.length === 0
-      ? [...valgte].reduce((sum, s) => sum + (status.butikker[s] ?? 0), 0)
-      : null;
-  const antalGode = ind.kunGode ? liste.iAlt : viserBue ? gode.iAlt : null;
+  // Tallene på knapperne: det aktive filter viser listens antal; det andet lægges sammen
+  // for de valgte butikker (kun når der ikke søges – ellers kendes tallet ikke).
+  const sum = (prButik: Record<string, number> | undefined) =>
+    prButik && soegeord.length === 0 ? [...valgte].reduce((i, s) => i + (prButik[s] ?? 0), 0) : null;
+  const antalAlle = ind.kunGode ? sum(status?.butikker) : liste.iAlt;
+  const antalGode = ind.kunGode ? liste.iAlt : sum(status?.godeButikker);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pb-16">
@@ -232,13 +229,13 @@ export function Forside() {
           </p>
         )}
 
-        {viserBue && bedstPrButik.length >= 3 && (
+        {viserBue && bedst.tilbud.length >= 3 && (
           <section aria-labelledby="gode-overskrift" className="mt-8">
             <Banner />
             <h2 id="gode-overskrift" className="mt-5 text-xl font-extrabold tracking-tight">
               Det bedste tilbud i hver butik
             </h2>
-            <GodeBue tilbud={bedstPrButik} demo={gode.demo} />
+            <GodeBue tilbud={bedst.tilbud} demo={bedst.demo} />
           </section>
         )}
 

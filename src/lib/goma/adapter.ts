@@ -36,8 +36,17 @@ export const AFDELINGER = [
 ] as const;
 
 const PR_KALD = 20;
-const SAMTIDIGE = 4;
 const MAKS_FEJL = 12;
+
+// Goma begyndte at afvise kald efter ca. 200 kald på 9 sekunder (målt 6/12-2026).
+// Synk kører derfor ét kald ad gangen med mindst 650 ms imellem (ca. 90 i minuttet),
+// og et afvist kald prøves igen én gang efter en pause.
+const MS_MELLEM_KALD = 650;
+const PAUSE_EFTER_AFVISNING_MS = 20_000;
+/** Søgeord er få kald – de må gerne køre to ad gangen. */
+const SAMTIDIGE_SOEGEORD = 2;
+
+const vent = (ms: number) => new Promise((klar) => setTimeout(klar, ms));
 
 type GomaTilbud = {
   productId?: string;
@@ -115,7 +124,10 @@ function tilRaa(
 
 async function soegTilbud(klient: Client, argumenter: Record<string, unknown>): Promise<GomaTilbud[]> {
   const svar = await klient.callTool({ name: "search_offers", arguments: argumenter });
-  if (svar.isError) throw new Error("Goma svarede med en fejl på search_offers.");
+  if (svar.isError) {
+    const besked = (svar.content as { type: string; text?: string }[] | undefined)?.find((c) => c.type === "text")?.text;
+    throw new Error(`Goma afviste search_offers: ${(besked ?? "ukendt fejl").slice(0, 200)}`);
+  }
 
   let data = svar.structuredContent as { currentOffers?: GomaTilbud[] } | undefined;
   if (!data) {
@@ -150,10 +162,18 @@ export async function hentTilbudFraGoma(klient: Client): Promise<AdapterResultat
   const fundet = new Map<string, RaaTilbud>();
   let fejl = 0;
 
-  await iPulje(opgaver, SAMTIDIGE, async ({ butik, afdeling }) => {
-    if (fejl >= MAKS_FEJL) return; // Goma har det skidt – stop pænt i stedet for at hamre løs.
+  for (const { butik, afdeling } of opgaver) {
+    if (fejl >= MAKS_FEJL) break; // Goma har det skidt – stop pænt i stedet for at hamre løs.
+    const start = Date.now();
+    const argumenter = { storeNames: [butik.navn], category: afdeling, limit: PR_KALD };
     try {
-      const liste = await soegTilbud(klient, { storeNames: [butik.navn], category: afdeling, limit: PR_KALD });
+      let liste: GomaTilbud[];
+      try {
+        liste = await soegTilbud(klient, argumenter);
+      } catch {
+        await vent(PAUSE_EFTER_AFVISNING_MS);
+        liste = await soegTilbud(klient, argumenter);
+      }
       for (const t of liste) {
         const raa = tilRaa(t, butik, afdeling, null);
         if (raa) fundet.set(raa.id, raa);
@@ -162,7 +182,8 @@ export async function hentTilbudFraGoma(klient: Client): Promise<AdapterResultat
       fejl += 1;
       console.error(`[goma] ${butik.navn} / ${afdeling}:`, e instanceof Error ? e.message : e);
     }
-  });
+    await vent(Math.max(0, MS_MELLEM_KALD - (Date.now() - start)));
+  }
 
   const prButik: Record<string, number> = Object.fromEntries(BUTIKKER.map((b) => [b.slug, 0]));
   for (const t of fundet.values()) prButik[t.butik] += 1;
@@ -177,7 +198,7 @@ export async function hentSoegeordFraGoma(klient: Client, soegeord: string[]): P
   const opgaver = soegeord.flatMap((ord) => hold.map((storeNames) => ({ ord, storeNames })));
   const fundet = new Map<string, RaaTilbud>();
 
-  await iPulje(opgaver, SAMTIDIGE, async ({ ord, storeNames }) => {
+  await iPulje(opgaver, SAMTIDIGE_SOEGEORD, async ({ ord, storeNames }) => {
     try {
       const liste = await soegTilbud(klient, { query: ord, storeNames, limit: PR_KALD });
       for (const t of liste) {

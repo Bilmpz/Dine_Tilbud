@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { database } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -49,11 +50,12 @@ export async function hentVaerktoejer() {
   redirect("/opsaetning");
 }
 
+/** En fuld synk tager et par minutter, så den kører videre, efter siden er svaret. */
 export async function synkNu() {
   await kraevSession();
   await database.opretOpgave("synk");
-  await koerOpgaver(1);
-  redirect("/opsaetning");
+  after(() => koerOpgaver(1).catch((fejl) => console.error("[synkNu]", fejl)));
+  redirect("/opsaetning?synk=1");
 }
 
 export async function fjernGoma() {

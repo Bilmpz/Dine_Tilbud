@@ -13,9 +13,14 @@ const FOR_GAMMEL = 26 * 60 * 60 * 1000;
 function demoStatus(gomaForbundet: boolean): StatusSvar {
   const alle = demoTilbud();
   const butikker: Record<string, number> = {};
-  for (const t of alle) butikker[t.butik] = (butikker[t.butik] ?? 0) + 1;
+  const godeButikker: Record<string, number> = {};
+  for (const t of alle) {
+    butikker[t.butik] = (butikker[t.butik] ?? 0) + 1;
+    if (t.godtTilbud) godeButikker[t.butik] = (godeButikker[t.butik] ?? 0) + 1;
+  }
   return {
     butikker,
+    godeButikker,
     iAlt: alle.length,
     gode: alle.filter((t) => t.godtTilbud).length,
     opdateret: null,
@@ -50,6 +55,7 @@ export async function GET() {
         ? demoStatus(forbundet)
         : {
             butikker: o.butikker,
+            godeButikker: o.godeButikker ?? {},
             iAlt: o.iAlt,
             gode: o.gode,
             opdateret: o.opdateret,
