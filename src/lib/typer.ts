@@ -65,6 +65,11 @@ export const tilbudsForespoergsel = z.object({
     .enum(["0", "1"])
     .optional()
     .transform((v) => v === "1"),
+  /** 1 = slå søgeordene op hos Goma (bruges for gemte søgeord, ikke mens der skrives). */
+  live: z
+    .enum(["0", "1"])
+    .optional()
+    .transform((v) => v === "1"),
   sort: z.enum(SORTERINGER).optional().default("besparelse"),
   side: z.coerce.number().int().min(1).max(100).optional().default(1),
 });

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { butik, butiksFarver } from "@/lib/butikker";
-import { formatPris, formatProcent, formatUdloeb, prisSomTekst } from "@/lib/format";
+import { formatKroner, formatPris, formatProcent, formatUdloeb, prisSomTekst } from "@/lib/format";
 import type { Tilbud } from "@/lib/typer";
 
 function Billede({ tilbud, farve }: { tilbud: Tilbud; farve: string }) {
@@ -33,7 +33,9 @@ export function Tilbudskort({ tilbud, demo, kompakt }: { tilbud: Tilbud; demo: b
   const b = butik(tilbud.butik);
   const { tone, farve } = butiksFarver(b);
   const udloeb = formatUdloeb(tilbud.gyldigTil);
-  const detaljer = [tilbud.maerke, tilbud.maengde].filter(Boolean).join(", ");
+  const enhedspris =
+    tilbud.enhedspris != null && tilbud.enhed ? `${formatKroner(tilbud.enhedspris)} kr./${tilbud.enhed}` : null;
+  const detaljer = [tilbud.maerke, tilbud.maengde, enhedspris].filter(Boolean).join(" · ");
 
   const indhold = (
     <>

@@ -38,6 +38,8 @@ export type RaaTilbud = {
   billede_url?: string | null;
   link_url?: string | null;
   godt_tilbud: boolean;
+  /** Søgeord, Goma fandt tilbuddet på. */
+  noegleord?: string | null;
   raa?: unknown;
 };
 

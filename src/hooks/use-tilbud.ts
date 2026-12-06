@@ -8,12 +8,15 @@ export type Filtre = {
   soegeord: string[];
   kunGode: boolean;
   sortering: Sortering;
+  /** Slå søgeordene op hos Goma (kun for gemte søgeord). */
+  live?: boolean;
 };
 
 function adresse(f: Filtre, side: number): string {
   const p = new URLSearchParams();
   if (f.butikker) p.set("butikker", [...f.butikker].sort().join(","));
   if (f.soegeord.length) p.set("q", f.soegeord.join(","));
+  if (f.live && f.soegeord.length) p.set("live", "1");
   if (f.kunGode) p.set("gode", "1");
   if (f.sortering !== "besparelse") p.set("sort", f.sortering);
   if (side > 1) p.set("side", String(side));

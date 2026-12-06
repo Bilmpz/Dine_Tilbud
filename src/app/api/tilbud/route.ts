@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { database } from "@/lib/db";
 import { filtrerDemo } from "@/lib/demo";
 import { env } from "@/lib/env";
+import { sikrSoegeord } from "@/lib/goma/opgaver";
 import { anonymSpand } from "@/lib/krypto";
 import { PR_SIDE, tilbudsForespoergsel, type TilbudsForespoergsel, type TilbudsSvar } from "@/lib/typer";
 
@@ -29,6 +30,9 @@ export async function GET(request: NextRequest) {
   if (!env.harDatabase()) return ok(demoSide(f));
 
   try {
+    // Gemte søgeord slås op hos Goma første gang (og højst hver tredje time).
+    if (f.live && f.q.length > 0) await sikrSoegeord(f.q);
+
     const svar = await database.soegTilbud({
       butikker: f.butikker,
       soegeord: f.q,

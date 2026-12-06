@@ -3,11 +3,12 @@ import { database } from "@/lib/db";
 import { demoTilbud } from "@/lib/demo";
 import { env } from "@/lib/env";
 import { ADAPTER_KLAR } from "@/lib/goma/adapter";
-import { koerOpgaver } from "@/lib/goma/opgaver";
+import { koerSynk } from "@/lib/goma/opgaver";
 import type { StatusSvar } from "@/lib/typer";
 
 const CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=600";
-const SEKS_TIMER = 6 * 60 * 60 * 1000;
+// Tilbuddene hentes hver nat (vercel.json). Dette er kun en reserve, hvis en nat glipper.
+const FOR_GAMMEL = 26 * 60 * 60 * 1000;
 
 function demoStatus(gomaForbundet: boolean): StatusSvar {
   const alle = demoTilbud();
@@ -33,15 +34,11 @@ export async function GET() {
     const o = await database.oversigt();
     const forbundet = Boolean(o.goma?.forbundet);
 
-    // Hold tilbuddene friske: er de mere end seks timer gamle, hentes nye i baggrunden.
-    const gammel = !o.opdateret || Date.now() - new Date(o.opdateret).getTime() > SEKS_TIMER;
+    const gammel = !o.opdateret || Date.now() - new Date(o.opdateret).getTime() > FOR_GAMMEL;
     if (ADAPTER_KLAR && forbundet && gammel) {
       after(async () => {
         try {
-          if (await database.takst("auto-synk", 1800, 1)) {
-            await database.opretOpgave("synk");
-            await koerOpgaver(1);
-          }
+          if (await database.takst("auto-synk", 1800, 1)) await koerSynk();
         } catch (fejl) {
           console.error("[auto-synk]", fejl);
         }

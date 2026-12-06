@@ -57,7 +57,13 @@ export function Forside() {
   const skrevet = udkast.trim();
   const soegeord = skrevet.length >= 2 ? [skrevet] : ind.soegeord;
 
-  const filtre: Filtre = { butikker: ind.butikker, soegeord, kunGode: ind.kunGode, sortering: ind.sortering };
+  const filtre: Filtre = {
+    butikker: ind.butikker,
+    soegeord,
+    kunGode: ind.kunGode,
+    sortering: ind.sortering,
+    live: skrevet.length < 2, // gemte søgeord hentes hos Goma; det, der skrives lige nu, søger i de gemte tilbud
+  };
   const liste = useTilbud(filtre, !ingenValgt);
 
   const viserBue = !ind.kunGode && soegeord.length === 0 && !ingenValgt;

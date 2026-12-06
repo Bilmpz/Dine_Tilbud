@@ -6,6 +6,11 @@ export function formatPris(pris: number): string {
   return Number.isInteger(pris) ? `${HELE.format(pris)},-` : KRONER.format(pris);
 }
 
+/** 8,42 – altid to decimaler (til enhedspriser). */
+export function formatKroner(pris: number): string {
+  return KRONER.format(pris);
+}
+
 /** Til skærmlæsere: "29,95 kroner". */
 export function prisSomTekst(pris: number): string {
   return `${Number.isInteger(pris) ? HELE.format(pris) : KRONER.format(pris)} kroner`;
