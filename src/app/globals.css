@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+/* Farverne kommer fra ikonerne: orange, creme og mørk blå. */
+@theme {
+  --font-sans: var(--font-skrift), ui-sans-serif, system-ui, sans-serif;
+  --color-blaek: #1e2b3a;
+  --color-orange: #e8532b;
+  --color-creme: #fff4e6;
+  --color-daempet: #5b6878;
+  --color-linje: #e4e7eb;
+  --color-flade: #f3f4f6;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  color: var(--color-blaek);
+  background-color: #fff;
+  /* Fint prikmønster som i referencen – giver de hvide flader lidt liv. */
+  background-image: radial-gradient(circle, rgb(30 43 58 / 0.09) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blaek);
+  outline-offset: 2px;
+}
+
+.tal {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   Butikshjulet: to ringe af kæder, der langsomt kredser om logoet.
+   Ringen drejer; hver knap drejer lige så meget den anden vej og står derfor ret.
+   --------------------------------------------------------------------------- */
+
+.hjul {
+  --str: min(84vw, 340px);
+  position: relative;
+  width: var(--str);
+  height: var(--str);
+  margin-inline: auto;
+}
+
+.hjul-bane {
+  position: absolute;
+  inset: calc(50% - var(--r));
+  border: 1px dashed rgb(30 43 58 / 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hjul-ring {
+  position: absolute;
+  inset: 0;
+  animation: hjul-drej var(--tid) linear infinite;
+  animation-direction: var(--retning, normal);
+  pointer-events: none;
+}
+
+.hjul-plads {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--vinkel)) translateY(calc(var(--r) * -1)) rotate(calc(var(--vinkel) * -1));
+}
+
+.hjul-knap {
+  position: absolute;
+  left: -23px;
+  top: -23px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  pointer-events: auto;
+  animation: hjul-drej var(--tid) linear infinite;
+  animation-direction: var(--modsat, reverse);
+}
+
+/* Stå stille, mens der peges eller trykkes – så er knapperne lette at ramme. */
+.hjul:hover .hjul-ring,
+.hjul:hover .hjul-knap,
+.hjul:focus-within .hjul-ring,
+.hjul:focus-within .hjul-knap,
+.hjul[data-pause="1"] .hjul-ring,
+.hjul[data-pause="1"] .hjul-knap {
+  animation-play-state: paused;
+}
+
+@keyframes hjul-drej {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Buen: rækken af gode tilbud krummer ind mod én i kanterne.
+   --d (−1…1) og --a (0…1) sættes af scroll-positionen.
+   --------------------------------------------------------------------------- */
+
+.bue {
+  scrollbar-width: none;
+}
+.bue::-webkit-scrollbar {
+  display: none;
+}
+.bue > * {
+  transform: perspective(900px) rotateY(calc(var(--d, 0) * -34deg)) translateZ(calc(var(--a, 0) * 46px));
+  opacity: calc(1 - var(--a, 0) * 0.3);
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------------------
+   Banneret folder sig ud til fuld bredde, mens man scroller ned til det.
+   --p (0…1) sættes af scroll-positionen.
+   --------------------------------------------------------------------------- */
+
+.banner {
+  margin-inline: calc((1 - var(--p, 1)) * 9%);
+  border-radius: calc(40px - var(--p, 1) * 14px);
+  overflow: hidden;
+}
+.banner img {
+  transform: scale(calc(1.08 - var(--p, 1) * 0.08));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hjul-ring,
+  .hjul-knap {
+    animation: none;
+  }
+  .bue > * {
+    transform: none;
+    opacity: 1;
+  }
+  .banner {
+    margin-inline: 0;
+    border-radius: 26px;
+  }
+  .banner img {
+    transform: none;
+  }
+}
