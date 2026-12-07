@@ -7,27 +7,29 @@ export type Butik = {
   /** Kort mærke til de små runde knapper i butikshjulet. */
   kort: string;
   nuance: number;
+  /** Kædens side på eTilbudsavis (stierne er tjekket 7/12-2026). */
+  avis: string;
   /** Andre stavemåder, som kan komme tilbage fra Goma. */
   aliaser?: string[];
 };
 
 export const BUTIKKER: readonly Butik[] = [
-  { slug: "rema-1000", navn: "REMA 1000", kort: "REMA", nuance: 255, aliaser: ["rema", "rema1000"] },
-  { slug: "netto", navn: "Netto", kort: "Netto", nuance: 95 },
-  { slug: "365discount", navn: "365discount", kort: "365", nuance: 150, aliaser: ["365", "coop 365", "coop365"] },
-  { slug: "lidl", navn: "Lidl", kort: "Lidl", nuance: 230 },
-  { slug: "foetex", navn: "Føtex", kort: "Føtex", nuance: 275, aliaser: ["fotex", "føtex"] },
-  { slug: "bilka", navn: "Bilka", kort: "Bilka", nuance: 215 },
-  { slug: "kvickly", navn: "Kvickly", kort: "Kvick", nuance: 25 },
-  { slug: "superbrugsen", navn: "SuperBrugsen", kort: "Super", nuance: 5, aliaser: ["super brugsen"] },
-  { slug: "brugsen", navn: "Brugsen", kort: "Brugs", nuance: 345, aliaser: ["dagli brugsen", "daglibrugsen"] },
-  { slug: "meny", navn: "MENY", kort: "MENY", nuance: 325 },
-  { slug: "spar", navn: "Spar", kort: "Spar", nuance: 135 },
-  { slug: "min-koebmand", navn: "Min Købmand", kort: "Købm", nuance: 55, aliaser: ["min kobmand", "min købmand"] },
-  { slug: "loevbjerg", navn: "Løvbjerg", kort: "Løvb", nuance: 165, aliaser: ["lovbjerg", "løvbjerg"] },
-  { slug: "abc-lavpris", navn: "ABC Lavpris", kort: "ABC", nuance: 75, aliaser: ["abc"] },
-  { slug: "nemlig", navn: "Nemlig", kort: "Nemlig", nuance: 40, aliaser: ["nemlig.com"] },
-  { slug: "wolt-market", navn: "Wolt Market", kort: "Wolt", nuance: 195, aliaser: ["wolt"] },
+  { slug: "rema-1000", avis: "/REMA-1000", navn: "REMA 1000", kort: "REMA", nuance: 255, aliaser: ["rema", "rema1000"] },
+  { slug: "netto", avis: "/Netto", navn: "Netto", kort: "Netto", nuance: 95 },
+  { slug: "365discount", avis: "/365discount", navn: "365discount", kort: "365", nuance: 150, aliaser: ["365", "coop 365", "coop365"] },
+  { slug: "lidl", avis: "/Lidl", navn: "Lidl", kort: "Lidl", nuance: 230 },
+  { slug: "foetex", avis: "/fotex", navn: "Føtex", kort: "Føtex", nuance: 275, aliaser: ["fotex", "føtex"] },
+  { slug: "bilka", avis: "/Bilka", navn: "Bilka", kort: "Bilka", nuance: 215 },
+  { slug: "kvickly", avis: "/Kvickly", navn: "Kvickly", kort: "Kvick", nuance: 25 },
+  { slug: "superbrugsen", avis: "/SuperBrugsen", navn: "SuperBrugsen", kort: "Super", nuance: 5, aliaser: ["super brugsen"] },
+  { slug: "brugsen", avis: "/Brugsen", navn: "Brugsen", kort: "Brugs", nuance: 345, aliaser: ["dagli brugsen", "daglibrugsen"] },
+  { slug: "meny", avis: "/MENY", navn: "MENY", kort: "MENY", nuance: 325 },
+  { slug: "spar", avis: "/SPAR", navn: "Spar", kort: "Spar", nuance: 135 },
+  { slug: "min-koebmand", avis: "/Min-Kobmand", navn: "Min Købmand", kort: "Købm", nuance: 55, aliaser: ["min kobmand", "min købmand"] },
+  { slug: "loevbjerg", avis: "/Lovbjerg", navn: "Løvbjerg", kort: "Løvb", nuance: 165, aliaser: ["lovbjerg", "løvbjerg"] },
+  { slug: "abc-lavpris", avis: "/ABC-Lavpris", navn: "ABC Lavpris", kort: "ABC", nuance: 75, aliaser: ["abc"] },
+  { slug: "nemlig", avis: "/nemlig", navn: "Nemlig", kort: "Nemlig", nuance: 40, aliaser: ["nemlig.com"] },
+  { slug: "wolt-market", avis: "/Wolt-Market", navn: "Wolt Market", kort: "Wolt", nuance: 195, aliaser: ["wolt"] },
 ];
 
 export const BUTIK_SLUGS: readonly string[] = BUTIKKER.map((b) => b.slug);
@@ -67,4 +69,9 @@ export function butiksFarver(b: Butik | undefined): { tone: string; pastel: stri
     pastel: `oklch(0.9 0.065 ${h})`,
     farve: `oklch(0.47 0.13 ${h})`,
   };
+}
+
+/** Adressen til kædens aktuelle tilbudsaviser. */
+export function avisUrl(b: Butik): string {
+  return `https://etilbudsavis.dk${b.avis}`;
 }

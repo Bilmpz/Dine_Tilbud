@@ -68,7 +68,7 @@ export function demoTilbud(): Tilbud[] {
 /** Det tilbud med størst rabat i hver butik. */
 export function demoBedstPrButik(butikker: string[]): Tilbud[] {
   const set = new Set<string>();
-  return filtrerDemo({ butikker, soegeord: [], kunGode: false, sortering: "besparelse" }).filter(
+  return filtrerDemo({ butikker, soegeord: [], kunGode: false, sortering: "rabat" }).filter(
     (t) => t.besparelsePct != null && !set.has(t.butik) && set.add(t.butik),
   );
 }
@@ -90,6 +90,7 @@ export function filtrerDemo(p: {
 
   const stor = Number.MAX_SAFE_INTEGER;
   return fundet.sort((a, b) => {
+    // Eksemplerne er få, så "blandet" og "rabat" sorteres ens: størst rabat først.
     if (p.sortering === "pris") return a.pris - b.pris;
     if (p.sortering === "udloeber") return (a.gyldigTil ?? "9").localeCompare(b.gyldigTil ?? "9");
     return (b.besparelsePct ?? -stor) - (a.besparelsePct ?? -stor);

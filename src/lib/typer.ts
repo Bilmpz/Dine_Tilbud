@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AFDELING_SLUGS } from "./afdelinger";
 import { BUTIK_SLUGS } from "./butikker";
 
 export type Tilbud = {
@@ -21,7 +22,8 @@ export type Tilbud = {
   godtTilbud: boolean;
 };
 
-export const SORTERINGER = ["besparelse", "pris", "udloeber"] as const;
+// blandet = det bedste fra hver butik først; rabat = strengt efter største rabat.
+export const SORTERINGER = ["blandet", "rabat", "pris", "udloeber"] as const;
 export type Sortering = (typeof SORTERINGER)[number];
 
 export type TilbudsSvar = {
@@ -62,12 +64,13 @@ const liste = (maks: number) =>
 /** Validering af query-parametrene til /api/tilbud. */
 export const tilbudsForespoergsel = z.object({
   butikker: liste(BUTIK_SLUGS.length).transform((v) => v.filter((s) => BUTIK_SLUGS.includes(s))),
+  afd: liste(AFDELING_SLUGS.length).transform((v) => v.filter((s) => AFDELING_SLUGS.includes(s))),
   q: liste(12).transform((v) => v.map((s) => s.slice(0, 60)).filter((s) => s.length >= 2)),
   gode: z
     .enum(["0", "1"])
     .optional()
     .transform((v) => v === "1"),
-  /** 1 = kun det bedste tilbud i hver butik (til buen på forsiden). */
+  /** 1 = kun det bedste tilbud i hver afdeling (til buen på forsiden). */
   bedst: z
     .enum(["0", "1"])
     .optional()
@@ -77,7 +80,7 @@ export const tilbudsForespoergsel = z.object({
     .enum(["0", "1"])
     .optional()
     .transform((v) => v === "1"),
-  sort: z.enum(SORTERINGER).optional().default("besparelse"),
+  sort: z.enum(SORTERINGER).optional().default("blandet"),
   side: z.coerce.number().int().min(1).max(100).optional().default(1),
 });
 

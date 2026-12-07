@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import type { Tilbud } from "@/lib/typer";
+import { Rullepile, useRul } from "./rullepile";
 import { Tilbudskort } from "./tilbudskort";
 
 /**
@@ -51,7 +52,10 @@ function saetBueVinkler(el: HTMLElement) {
   const midte = ramme.left + ramme.width / 2;
   for (const barn of Array.from(el.children) as HTMLElement[]) {
     const b = barn.getBoundingClientRect();
-    const d = Math.min(1, Math.max(-1, (b.left + b.width / 2 - midte) / (ramme.width * 0.62)));
+    const d = Math.min(
+      1,
+      Math.max(-1, (b.left + b.width / 2 - midte) / (ramme.width * 0.62)),
+    );
     barn.style.setProperty("--d", d.toFixed(3));
     barn.style.setProperty("--a", Math.abs(d).toFixed(3));
   }
@@ -66,24 +70,62 @@ export function Banner() {
     <div className="max-w-xl">
       <div ref={ref} className="banner bg-orange">
         {/* eslint-disable-next-line @next/next/no-img-element -- lokalt banner */}
-        <img src="/banner.webp" alt="Gode Tilbud" width={1600} height={781} className="block h-auto w-full" />
+        <img
+          src="/banner.webp"
+          alt="Gode Tilbud"
+          width={1600}
+          height={781}
+          className="block h-auto w-full"
+        />
       </div>
     </div>
   );
 }
 
-/** Rækken af gode tilbud. Kortene krummer ind mod én i kanterne, mens man bladrer. */
-export function GodeBue({ tilbud, demo }: { tilbud: Tilbud[]; demo: boolean }) {
+/** Rækken med det bedste tilbud i hver afdeling. Kortene krummer ind mod én i kanterne, mens man bladrer. */
+export function GodeBue({
+  tilbud,
+  demo,
+  onVaelg,
+  iKurv,
+}: {
+  tilbud: Tilbud[];
+  demo: boolean;
+  onVaelg: (tilbud: Tilbud) => void;
+  iKurv: ReadonlySet<string>;
+}) {
   const ref = useRef<HTMLUListElement>(null);
   useScrollEffekt(ref, saetBueVinkler, tilbud.length);
+  const rul = useRul(ref, tilbud.length);
 
   return (
-    <ul ref={ref} className="bue -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%+1rem-min(31vw,7.5rem))] py-4 md:px-4">
-      {tilbud.map((t) => (
-        <li key={t.id} className="w-[62vw] max-w-60 shrink-0 snap-center md:snap-start">
-          <Tilbudskort tilbud={t} demo={demo} kompakt />
-        </li>
-      ))}
-    </ul>
+    <div className="relative">
+      <Rullepile
+        venstre={rul.venstre}
+        hoejre={rul.hoejre}
+        rul={rul.rul}
+        hvad="tilbud"
+      />
+      <ul
+        ref={ref}
+        className="bue -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%+1rem-min(31vw,7.5rem))] py-4 md:px-4"
+      >
+        {tilbud.map((t) => (
+          <li
+            key={t.id}
+            className="w-[62vw] max-w-60 shrink-0 snap-center md:snap-start"
+          >
+            <Tilbudskort
+              tilbud={t}
+              demo={demo}
+              kompakt
+              visAfdeling
+              onVaelg={onVaelg}
+              iKurv={iKurv.has(t.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

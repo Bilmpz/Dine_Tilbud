@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { afdelingsNavne } from "@/lib/afdelinger";
 import { database } from "@/lib/db";
 import { demoBedstPrButik, filtrerDemo } from "@/lib/demo";
 import { env } from "@/lib/env";
@@ -41,14 +42,14 @@ export async function GET(request: NextRequest) {
 
   try {
     if (f.bedst) {
-      const bedst = await database.bedstPrButik(f.butikker, anonymSpand(request.headers));
+      const bedst = await database.bedstPrAfdeling(f.butikker, anonymSpand(request.headers));
       if ("fejl" in bedst) return for_mange();
       if (bedst.tilbud.length === 0 && (await database.oversigt()).iAlt === 0) return ok(demoSide(f));
       return ok({ tilbud: bedst.tilbud, iAlt: bedst.tilbud.length, side: 1, prSide: PR_SIDE, demo: false });
     }
 
     // Gemte søgeord slås op hos Goma første gang (og højst hver tredje time).
-    if (f.live && f.q.length > 0) await sikrSoegeord(f.q);
+    if (f.live && f.q.length > 0) await sikrSoegeord(f.q, anonymSpand(request.headers));
 
     const svar = await database.soegTilbud({
       butikker: f.butikker,
@@ -58,6 +59,7 @@ export async function GET(request: NextRequest) {
       graense: PR_SIDE,
       offset: (f.side - 1) * PR_SIDE,
       spand: anonymSpand(request.headers),
+      afdelinger: afdelingsNavne(f.afd),
     });
 
     if ("fejl" in svar) return for_mange();

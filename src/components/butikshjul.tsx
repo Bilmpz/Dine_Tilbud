@@ -94,21 +94,29 @@ export function Butikshjul({ valgte, antal, skift, vaelgAlle, vaelgIngen }: Prop
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p className="font-semibold">
-          <span className="tal">{valgte.size}</span> af {BUTIKKER.length} butikker valgt
-        </p>
-        <div className="flex gap-1.5">
-          <button type="button" onClick={vaelgAlle} className="h-9 whitespace-nowrap rounded-full bg-flade px-3.5 text-sm font-semibold">
-            Vælg alle
-          </button>
-          <button type="button" onClick={vaelgIngen} className="h-9 whitespace-nowrap rounded-full bg-flade px-3.5 text-sm font-semibold">
-            Fravælg alle
-          </button>
-        </div>
+      <p className="mt-5 text-center font-semibold">
+        <span className="tal">{valgte.size}</span> af {BUTIKKER.length} butikker valgt
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={vaelgAlle}
+          disabled={valgte.size === BUTIKKER.length}
+          className="h-11 rounded-full bg-blaek font-semibold text-white disabled:opacity-35"
+        >
+          Vælg alle
+        </button>
+        <button
+          type="button"
+          onClick={vaelgIngen}
+          disabled={valgte.size === 0}
+          className="h-11 rounded-full bg-white font-semibold ring-1 ring-blaek/25 disabled:opacity-35"
+        >
+          Fjern alle
+        </button>
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-1.5">
+      <ul className="mt-4 flex flex-wrap gap-1.5">
         {BUTIKKER.map((b) => {
           const til = valgte.has(b.slug);
           const { pastel, farve } = butiksFarver(b);

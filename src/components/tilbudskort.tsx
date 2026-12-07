@@ -29,7 +29,24 @@ function Billede({ tilbud, farve }: { tilbud: Tilbud; farve: string }) {
   );
 }
 
-export function Tilbudskort({ tilbud, demo, kompakt }: { tilbud: Tilbud; demo: boolean; kompakt?: boolean }) {
+export function Tilbudskort({
+  tilbud,
+  demo,
+  kompakt,
+  visAfdeling,
+  onVaelg,
+  iKurv,
+}: {
+  tilbud: Tilbud;
+  demo: boolean;
+  kompakt?: boolean;
+  /** Vis afdelingen over butiksnavnet (bruges i buen "bedst i hver afdeling"). */
+  visAfdeling?: boolean;
+  /** Tryk på kortet: åbn arket med de tre valg. */
+  onVaelg?: (tilbud: Tilbud) => void;
+  /** Ligger varen allerede på indkøbslisten? */
+  iKurv?: boolean;
+}) {
   const b = butik(tilbud.butik);
   const { tone, farve } = butiksFarver(b);
   const udloeb = formatUdloeb(tilbud.gyldigTil);
@@ -55,9 +72,15 @@ export function Tilbudskort({ tilbud, demo, kompakt }: { tilbud: Tilbud; demo: b
             Eksempel
           </span>
         )}
+        {iKurv && (
+          <span className="absolute bottom-2 right-2 rounded-full bg-blaek px-2 py-1 text-[11px] font-semibold text-white">
+            På indkøb
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
+        {visAfdeling && tilbud.kategori && <p className="mb-1 text-sm font-extrabold">{tilbud.kategori}</p>}
         <p className="flex items-center gap-1.5 text-xs font-bold" style={{ color: farve }}>
           <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: farve }} />
           {b?.navn ?? tilbud.butik}
@@ -83,15 +106,21 @@ export function Tilbudskort({ tilbud, demo, kompakt }: { tilbud: Tilbud; demo: b
     </>
   );
 
-  const klasser = "flex h-full flex-col rounded-[26px] p-2";
-
-  return tilbud.linkUrl ? (
-    <a href={tilbud.linkUrl} target="_blank" rel="noopener noreferrer" className={klasser} style={{ backgroundColor: tone }}>
+  return (
+    <article
+      className="relative flex h-full flex-col rounded-[26px] p-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blaek"
+      style={{ backgroundColor: tone }}
+    >
       {indhold}
-    </a>
-  ) : (
-    <article className={klasser} style={{ backgroundColor: tone }}>
-      {indhold}
+      {onVaelg && (
+        // Hele kortet er én knap (ligger oven på indholdet), så det er let at ramme på en telefon.
+        <button
+          type="button"
+          onClick={() => onVaelg(tilbud)}
+          aria-label={`${tilbud.titel}, ${prisSomTekst(tilbud.pris)} – vis valg`}
+          className="absolute inset-0 rounded-[26px] outline-none"
+        />
+      )}
     </article>
   );
 }
