@@ -1,5 +1,6 @@
 import "server-only";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { AFDELINGER } from "../afdelinger";
 import { BUTIKKER, findButik, type Butik } from "../butikker";
 import type { RaaTilbud } from "../db";
 import { erGodtTilbud } from "../godt-tilbud";
@@ -17,23 +18,6 @@ export const ADAPTER_VERSION = "1.0 (search_offers)";
 
 /** true = adapteren er klar, så der synkes automatisk. */
 export const ADAPTER_KLAR = true;
-
-/** De afdelinger hos Goma, der hentes tilbud fra. */
-export const AFDELINGER = [
-  "Frugt og grønt",
-  "Kød og fisk",
-  "Mejeri og køl",
-  "Kolonial",
-  "Frost",
-  "Brød og kager",
-  "Drikkevarer",
-  "Slik og snacks",
-  "Nemt og hurtigt",
-  "Baby og familie",
-  "Personlig pleje",
-  "Husholdning",
-  "Dyr",
-] as const;
 
 const PR_KALD = 20;
 const MAKS_FEJL = 12;
@@ -158,7 +142,7 @@ export type AdapterResultat = {
 
 /** Fuld synk: de bedste tilbud for hver kæde i hver afdeling. */
 export async function hentTilbudFraGoma(klient: Client): Promise<AdapterResultat> {
-  const opgaver = BUTIKKER.flatMap((butik) => AFDELINGER.map((afdeling) => ({ butik, afdeling })));
+  const opgaver = BUTIKKER.flatMap((butik) => AFDELINGER.map((a) => ({ butik, afdeling: a.navn })));
   const fundet = new Map<string, RaaTilbud>();
   let fejl = 0;
 

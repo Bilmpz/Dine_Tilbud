@@ -63,6 +63,7 @@ export const database = {
     graense: number;
     offset: number;
     spand: string | null;
+    afdelinger: string[];
   }) =>
     kald<{ tilbud: Tilbud[]; iAlt: number } | { fejl: string }>("srv_soeg_tilbud", {
       p_butikker: p.butikker.length ? p.butikker : null,
@@ -72,10 +73,11 @@ export const database = {
       p_graense: p.graense,
       p_offset: p.offset,
       p_spand: p.spand,
+      p_afdelinger: p.afdelinger.length ? p.afdelinger : null,
     }),
 
-  bedstPrButik: (butikker: string[], spand: string | null) =>
-    kald<{ tilbud: Tilbud[] } | { fejl: string }>("srv_bedst_pr_butik", {
+  bedstPrAfdeling: (butikker: string[], spand: string | null) =>
+    kald<{ tilbud: Tilbud[] } | { fejl: string }>("srv_bedst_pr_afdeling", {
       p_butikker: butikker.length ? butikker : null,
       p_spand: spand,
     }),

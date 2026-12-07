@@ -6,6 +6,8 @@ import type { Sortering, StatusSvar, Tilbud, TilbudsSvar } from "@/lib/typer";
 export type Filtre = {
   butikker: string[] | null;
   soegeord: string[];
+  /** Valgte afdelinger (slugs). Tom/udeladt = alle. */
+  afdelinger?: string[];
   kunGode: boolean;
   sortering: Sortering;
   /** Slå søgeordene op hos Goma (kun for gemte søgeord). */
@@ -20,8 +22,9 @@ function adresse(f: Filtre, side: number): string {
   if (f.bedst) p.set("bedst", "1");
   if (f.soegeord.length) p.set("q", f.soegeord.join(","));
   if (f.live && f.soegeord.length) p.set("live", "1");
+  if (f.afdelinger?.length) p.set("afd", [...f.afdelinger].sort().join(","));
   if (f.kunGode) p.set("gode", "1");
-  if (f.sortering !== "besparelse") p.set("sort", f.sortering);
+  if (f.sortering !== "blandet") p.set("sort", f.sortering);
   if (side > 1) p.set("side", String(side));
   const q = p.toString();
   return q ? `/api/tilbud?${q}` : "/api/tilbud";
