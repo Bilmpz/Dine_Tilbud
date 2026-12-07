@@ -1,19 +1,24 @@
 "use client";
 
-import { ChevronDown, Plus, Search, Store, X } from "lucide-react";
+import { ChevronDown, Plus, Search, ShoppingCart, Store, X } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useIndstillinger } from "@/hooks/use-indstillinger";
+import { useKurv } from "@/hooks/use-kurv";
 import { useStatus, useTilbud, type Filtre } from "@/hooks/use-tilbud";
+import { AFDELINGER } from "@/lib/afdelinger";
 import { BUTIK_SLUGS, BUTIKKER, butik } from "@/lib/butikker";
 import { formatOpdateret } from "@/lib/format";
 import { GODT_TILBUD_PCT } from "@/lib/godt-tilbud";
-import type { Sortering } from "@/lib/typer";
+import type { Sortering, Tilbud } from "@/lib/typer";
 import { Butikshjul } from "./butikshjul";
 import { Banner, GodeBue } from "./gode-bue";
+import { Tilbudsark } from "./tilbudsark";
 import { KortSkelet, Tilbudskort } from "./tilbudskort";
 
 const SORTERING: { vaerdi: Sortering; navn: string }[] = [
-  { vaerdi: "besparelse", navn: "Størst rabat" },
+  { vaerdi: "blandet", navn: "Bedst fra hver butik" },
+  { vaerdi: "rabat", navn: "Størst rabat" },
   { vaerdi: "pris", navn: "Laveste pris" },
   { vaerdi: "udloeber", navn: "Slutter snart" },
 ];
@@ -48,6 +53,8 @@ export function Forside() {
   const [ind, aendr] = useIndstillinger();
   const status = useStatus();
   const [udkast, saetUdkast] = useState("");
+  const [valgt, saetValgt] = useState<Tilbud | null>(null);
+  const kurv = useKurv();
   const hjulRef = useRef<HTMLElement>(null);
 
   const valgte = useMemo(() => new Set(ind.butikker ?? BUTIK_SLUGS), [ind.butikker]);
@@ -60,15 +67,16 @@ export function Forside() {
   const filtre: Filtre = {
     butikker: ind.butikker,
     soegeord,
+    afdelinger: ind.afdelinger,
     kunGode: ind.kunGode,
     sortering: ind.sortering,
     live: skrevet.length < 2, // gemte søgeord hentes hos Goma; det, der skrives lige nu, søger i de gemte tilbud
   };
   const liste = useTilbud(filtre, !ingenValgt);
 
-  const viserBue = !ind.kunGode && soegeord.length === 0 && !ingenValgt;
+  const viserBue = !ind.kunGode && soegeord.length === 0 && ind.afdelinger.length === 0 && !ingenValgt;
   const bedst = useTilbud(
-    { butikker: ind.butikker, soegeord: [], kunGode: false, sortering: "besparelse", bedst: true },
+    { butikker: ind.butikker, soegeord: [], kunGode: false, sortering: "blandet", bedst: true },
     viserBue,
   );
 
@@ -79,6 +87,11 @@ export function Forside() {
     if (ny.has(slug)) ny.delete(slug);
     else ny.add(slug);
     aendr({ butikker: ny.size === BUTIK_SLUGS.length ? null : BUTIK_SLUGS.filter((s) => ny.has(s)) });
+  }
+
+  function skiftAfdeling(slug: string) {
+    const til = ind.afdelinger.includes(slug);
+    aendr({ afdelinger: til ? ind.afdelinger.filter((s) => s !== slug) : [...ind.afdelinger, slug] });
   }
 
   function aabnHjul() {
@@ -106,9 +119,11 @@ export function Forside() {
   const opdateret = !demo && status ? formatOpdateret(status.opdateret) : null;
 
   // Tallene på knapperne: det aktive filter viser listens antal; det andet lægges sammen
-  // for de valgte butikker (kun når der ikke søges – ellers kendes tallet ikke).
+  // for de valgte butikker (kun uden søgeord og afdelingsvalg – ellers kendes tallet ikke).
   const sum = (prButik: Record<string, number> | undefined) =>
-    prButik && soegeord.length === 0 ? [...valgte].reduce((i, s) => i + (prButik[s] ?? 0), 0) : null;
+    prButik && soegeord.length === 0 && ind.afdelinger.length === 0
+      ? [...valgte].reduce((i, s) => i + (prButik[s] ?? 0), 0)
+      : null;
   const antalAlle = ind.kunGode ? sum(status?.butikker) : liste.iAlt;
   const antalGode = ind.kunGode ? liste.iAlt : sum(status?.godeButikker);
 
@@ -120,17 +135,31 @@ export function Forside() {
           <img src="/ikon-192.png" alt="" width={38} height={38} className="rounded-xl" />
           <span className="text-lg font-extrabold tracking-tight">Dine Tilbud</span>
         </div>
-        <button
-          type="button"
-          onClick={() => (ind.hjulAabent ? aendr({ hjulAabent: false }) : aabnHjul())}
-          aria-expanded={ind.hjulAabent}
-          aria-controls="butikker"
-          className="flex h-11 items-center gap-2 rounded-full bg-blaek px-4 font-semibold text-white"
-        >
+        <div className="flex items-center gap-2">
+          <Link
+            href="/indkoeb"
+            aria-label={`Indkøb, ${kurv.antal} ${kurv.antal === 1 ? "vare" : "varer"}`}
+            className="relative flex size-11 items-center justify-center rounded-full bg-flade"
+          >
+            <ShoppingCart aria-hidden className="size-5" />
+            {kurv.antal > 0 && (
+              <span className="tal absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-xs font-bold text-white">
+                {kurv.antal}
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => (ind.hjulAabent ? aendr({ hjulAabent: false }) : aabnHjul())}
+            aria-expanded={ind.hjulAabent}
+            aria-controls="butikker"
+            className="flex h-11 items-center gap-2 rounded-full bg-blaek px-4 font-semibold text-white"
+          >
           <Store aria-hidden className="size-4" />
           Butikker
-          <ChevronDown aria-hidden className={`size-4 transition-transform ${ind.hjulAabent ? "rotate-180" : ""}`} />
-        </button>
+            <ChevronDown aria-hidden className={`size-4 transition-transform ${ind.hjulAabent ? "rotate-180" : ""}`} />
+          </button>
+        </div>
       </header>
 
       <main>
@@ -229,13 +258,42 @@ export function Forside() {
           </p>
         )}
 
+        <div role="group" aria-label="Afdelinger" className="uden-rullebjaelke -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1">
+          <button
+            type="button"
+            aria-pressed={ind.afdelinger.length === 0}
+            onClick={() => aendr({ afdelinger: [] })}
+            className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${
+              ind.afdelinger.length === 0 ? "bg-blaek text-white" : "bg-white ring-1 ring-linje"
+            }`}
+          >
+            Alle afdelinger
+          </button>
+          {AFDELINGER.map((a) => {
+            const til = ind.afdelinger.includes(a.slug);
+            return (
+              <button
+                key={a.slug}
+                type="button"
+                aria-pressed={til}
+                onClick={() => skiftAfdeling(a.slug)}
+                className={`h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold ${
+                  til ? "bg-blaek text-white" : "bg-white ring-1 ring-linje"
+                }`}
+              >
+                {a.navn}
+              </button>
+            );
+          })}
+        </div>
+
         {viserBue && bedst.tilbud.length >= 3 && (
           <section aria-labelledby="gode-overskrift" className="mt-8">
             <Banner />
             <h2 id="gode-overskrift" className="mt-5 text-xl font-extrabold tracking-tight">
-              Det bedste tilbud i hver butik
+              Det bedste tilbud i hver afdeling
             </h2>
-            <GodeBue tilbud={bedst.tilbud} demo={bedst.demo} />
+            <GodeBue tilbud={bedst.tilbud} demo={bedst.demo} onVaelg={saetValgt} iKurv={kurv.ider} />
           </section>
         )}
 
@@ -296,7 +354,9 @@ export function Forside() {
               <p>
                 {soegeord.length
                   ? "Ingen af dine butikker har tilbud på det lige nu."
-                  : ind.kunGode
+                  : ind.afdelinger.length
+                    ? "Der er ingen tilbud i de valgte afdelinger lige nu."
+                    : ind.kunGode
                     ? `Ingen tilbud er mindst ${GODT_TILBUD_PCT} % under normalprisen lige nu.`
                     : "Der er ingen tilbud i de valgte butikker lige nu."}
               </p>
@@ -304,6 +364,11 @@ export function Forside() {
                 {skrevet && (
                   <button type="button" onClick={() => saetUdkast("")} className="h-11 rounded-full bg-blaek px-5 font-semibold text-white">
                     Ryd søgningen
+                  </button>
+                )}
+                {ind.afdelinger.length > 0 && (
+                  <button type="button" onClick={() => aendr({ afdelinger: [] })} className="h-11 rounded-full bg-blaek px-5 font-semibold text-white">
+                    Vis alle afdelinger
                   </button>
                 )}
                 {ind.kunGode && (
@@ -318,7 +383,7 @@ export function Forside() {
               <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {liste.tilbud.map((t) => (
                   <li key={t.id}>
-                    <Tilbudskort tilbud={t} demo={liste.demo} />
+                    <Tilbudskort tilbud={t} demo={liste.demo} onVaelg={saetValgt} iKurv={kurv.ider.has(t.id)} />
                   </li>
                 ))}
               </ul>
@@ -341,6 +406,8 @@ export function Forside() {
           )}
         </section>
       </main>
+
+      <Tilbudsark tilbud={valgt} onLuk={() => saetValgt(null)} />
 
       <footer className="mt-14 border-t border-linje pt-5 text-sm text-daempet">
         <p>

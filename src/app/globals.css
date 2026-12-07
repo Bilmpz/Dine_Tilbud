@@ -103,10 +103,12 @@ body {
    --d (−1…1) og --a (0…1) sættes af scroll-positionen.
    --------------------------------------------------------------------------- */
 
-.bue {
+.bue,
+.uden-rullebjaelke {
   scrollbar-width: none;
 }
-.bue::-webkit-scrollbar {
+.bue::-webkit-scrollbar,
+.uden-rullebjaelke::-webkit-scrollbar {
   display: none;
 }
 .bue > * {

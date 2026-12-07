@@ -72,8 +72,18 @@ export function Banner() {
   );
 }
 
-/** Rækken af gode tilbud. Kortene krummer ind mod én i kanterne, mens man bladrer. */
-export function GodeBue({ tilbud, demo }: { tilbud: Tilbud[]; demo: boolean }) {
+/** Rækken med det bedste tilbud i hver afdeling. Kortene krummer ind mod én i kanterne, mens man bladrer. */
+export function GodeBue({
+  tilbud,
+  demo,
+  onVaelg,
+  iKurv,
+}: {
+  tilbud: Tilbud[];
+  demo: boolean;
+  onVaelg: (tilbud: Tilbud) => void;
+  iKurv: ReadonlySet<string>;
+}) {
   const ref = useRef<HTMLUListElement>(null);
   useScrollEffekt(ref, saetBueVinkler, tilbud.length);
 
@@ -81,7 +91,7 @@ export function GodeBue({ tilbud, demo }: { tilbud: Tilbud[]; demo: boolean }) {
     <ul ref={ref} className="bue -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%+1rem-min(31vw,7.5rem))] py-4 md:px-4">
       {tilbud.map((t) => (
         <li key={t.id} className="w-[62vw] max-w-60 shrink-0 snap-center md:snap-start">
-          <Tilbudskort tilbud={t} demo={demo} kompakt />
+          <Tilbudskort tilbud={t} demo={demo} kompakt visAfdeling onVaelg={onVaelg} iKurv={iKurv.has(t.id)} />
         </li>
       ))}
     </ul>
