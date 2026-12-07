@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Gemte søgeord slås op hos Goma første gang (og højst hver tredje time).
-    if (f.live && f.q.length > 0) await sikrSoegeord(f.q);
+    if (f.live && f.q.length > 0) await sikrSoegeord(f.q, anonymSpand(request.headers));
 
     const svar = await database.soegTilbud({
       butikker: f.butikker,

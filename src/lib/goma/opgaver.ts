@@ -125,14 +125,16 @@ export async function koerSynk(): Promise<void> {
 
 const ORD_VINDUE_SEK = 3 * 60 * 60;
 const MAKS_ORD_PR_TIME = 80;
+const MAKS_ORD_PR_BESOEGENDE = 30;
 
 /**
  * Sørg for, at tilbud på de gemte søgeord er hentet fra Goma.
- * Hvert ord slås højst op én gang pr. tre timer, og der er et loft pr. time for
- * hele appen – så kan ingen bruge søgefeltet til at overbelaste Goma-kontoen.
+ * Hvert ord slås højst op én gang pr. tre timer, og der er et loft pr. time både for
+ * hver besøgende og for hele appen – så kan ingen bruge søgefeltet til at overbelaste
+ * Goma-kontoen.
  * Fejl her må aldrig vælte en søgning: så svares der bare fra de gemte tilbud.
  */
-export async function sikrSoegeord(soegeord: string[]): Promise<void> {
+export async function sikrSoegeord(soegeord: string[], spand: string): Promise<void> {
   try {
     const ord = [...new Set(soegeord.map((o) => o.trim().toLowerCase()).filter((o) => o.length >= 2))];
     if (ord.length === 0) return;
@@ -149,6 +151,7 @@ export async function sikrSoegeord(soegeord: string[]): Promise<void> {
 
     const tilladte: string[] = [];
     for (const o of nye) {
+      if (!(await database.takst(`goma-ord-ip:${spand}`, 3600, MAKS_ORD_PR_BESOEGENDE))) break;
       if (await database.takst("goma-ord-i-alt", 3600, MAKS_ORD_PR_TIME)) tilladte.push(o);
     }
     if (tilladte.length === 0) return;
