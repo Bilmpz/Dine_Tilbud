@@ -1,6 +1,6 @@
 # Dine Tilbud – sådan virker appen
 
-Version 1.4 · 7. december 2026
+Version 1.5 · 7. december 2026
 
 Tilbud fra de danske supermarkeder, du selv vælger – med søgeord, afdelinger, "gode tilbud"
 og en indkøbsliste. Bygget til telefonen. Ingen login, ingen brugerdata på serveren.
@@ -23,6 +23,17 @@ Browser ──► Vercel (Next.js) ──► Supabase (Postgres)
 Valg af butikker, søgeord, afdelinger, filter, sortering og indkøbslisten gemmes i browserens
 localStorage (`src/lib/lager.ts`). De huskes fra gang til gang på samme enhed og browser.
 En anden enhed eller browser har sine egne valg, fordi der ikke er noget login.
+
+## Søgeren
+
+- Skriv en vare, fx "Pepsi Max". Mens du skriver, vises det, der allerede er gemt. Efter en kort
+  pause (eller Enter) slås ordet op hos Goma i alle kæder, og resultaterne opdateres.
+- **Gem** gør ordet til et fast søgeord, som forsiden viser hver gang.
+- Loft mod Goma: hvert ord højst hver tredje time, 30 nye ord i timen pr. besøgende og 80 for
+  hele appen.
+- Effekterne (`src/components/soeger.tsx` og `globals.css`): feltet folder sig ud, en strøm løber
+  fra de valgte butikker ned i feltet, mens der søges, og resultaterne kommer ind fra dybden.
+- Rækkerne med afdelinger og "bedst i hver afdeling" har pile (`src/components/rullepile.tsx`).
 
 ## Tryk på et tilbud
 
@@ -77,6 +88,7 @@ Goma giver højst 20 tilbud pr. kald og kan ikke bladre. Derfor:
 
 - [x] Goma-adapter, natlig opdatering, roligt tempo mod Goma – v1.2-1.3
 - [x] Afdelinger, "bedst fra hver butik", tryk-ark med tre valg, indkøbsliste – v1.4
+- [x] Søgning direkte hos Goma mens man skriver, effekter på søgeren, pile på rækkerne – v1.5
 - [ ] Kommende tilbud (næste uges aviser) – Goma leverer dem, appen viser dem ikke endnu.
 - [ ] Samme valg og indkøbsliste på flere enheder (kræver en personlig kode eller login).
 
